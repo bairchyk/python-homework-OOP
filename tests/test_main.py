@@ -1,6 +1,170 @@
 import pytest
 
-from main import Category, Product
+from main import Category, LawnGrass, Product, Smartphone
+
+
+@pytest.fixture
+def smartphone() -> Smartphone:
+    return Smartphone(
+        "Samsung Galaxy S23 Ultra",
+        "256GB, Серый цвет, 200MP камера",
+        180000.0,
+        5,
+        95.5,
+        "S23 Ultra",
+        256,
+        "Серый",
+    )
+
+
+@pytest.fixture
+def grass() -> LawnGrass:
+    return LawnGrass("Газонная трава", "Элитная трава для газона", 500.0, 20, "Россия", "7 дней", "Зеленый")
+
+
+def test_smartphone_init(smartphone: Smartphone) -> None:
+    assert smartphone.name == "Samsung Galaxy S23 Ultra"
+    assert smartphone.description == "256GB, Серый цвет, 200MP камера"
+    assert smartphone.price == 180000.0
+    assert smartphone.quantity == 5
+    assert smartphone.efficiency == 95.5
+    assert smartphone.model == "S23 Ultra"
+    assert smartphone.memory == 256
+    assert smartphone.color == "Серый"
+
+
+def test_grass_init(grass: LawnGrass) -> None:
+    assert grass.name == "Газонная трава"
+    assert grass.description == "Элитная трава для газона"
+    assert grass.price == 500.0
+    assert grass.quantity == 20
+    assert grass.country == "Россия"
+    assert grass.germination_period == "7 дней"
+    assert grass.color == "Зеленый"
+
+
+def test_inheritance(
+    smartphone: Smartphone,
+    grass: LawnGrass,
+) -> None:
+    """Проверка наследования"""
+    assert isinstance(smartphone, Product)
+    assert isinstance(grass, Product)
+
+    assert issubclass(Smartphone, Product)
+    assert issubclass(LawnGrass, Product)
+
+
+def test_smartphone_add(smartphone: Smartphone) -> None:
+    smartphone2 = Smartphone(
+        "Iphone 15",
+        "512GB, Gray space",
+        210000.0,
+        8,
+        98.2,
+        "15",
+        512,
+        "Gray space",
+    )
+    """Проверка сложения одного типа смартфонов"""
+    assert smartphone + smartphone2 == 2580000.0
+
+
+def test_grass_add(grass: LawnGrass) -> None:
+    grass2 = LawnGrass(
+        "Газонная трава 2",
+        "Выносливая трава",
+        450.0,
+        15,
+        "США",
+        "5 дней",
+        "Темно-зеленый",
+    )
+    """Проверка сложения одного типа газона"""
+    assert grass + grass2 == 16750.0
+
+
+def test_invalid_add(
+    smartphone: Smartphone,
+    grass: LawnGrass,
+) -> None:
+    with pytest.raises(TypeError):
+        smartphone + grass
+
+    with pytest.raises(TypeError):
+        grass + smartphone
+
+
+def test_product_smartphone_add(smartphone: Smartphone) -> None:
+    product = Product("Телефон", "Описание", 10000.0, 3)
+
+    with pytest.raises(TypeError):
+        product + smartphone
+
+    with pytest.raises(TypeError):
+        smartphone + product
+
+
+def test_add_smartphone(smartphone: Smartphone) -> None:
+    category = Category("Смартфоны", "Описание", [])
+
+    category.add_product(smartphone)
+
+    assert Category.product_count == 1
+    assert smartphone.name in category.products
+
+
+def test_add_grass(grass: LawnGrass) -> None:
+    category = Category("Газонная трава", "Описание", [])
+
+    category.add_product(grass)
+
+    assert Category.product_count == 1
+    assert grass.name in category.products
+
+
+@pytest.mark.parametrize(
+    "invalid_product",
+    ["Not a product", 123, None, [], {}, 3.14],
+)
+def test_invalid_add_product(invalid_product: object) -> None:
+    category = Category("Товары", "Описание", [])
+
+    with pytest.raises(TypeError):
+        category.add_product(invalid_product)
+
+    assert Category.product_count == 0
+    assert category.products == ""
+
+
+def test_smartphone_str(smartphone: Smartphone) -> None:
+    assert str(smartphone) == ("Samsung Galaxy S23 Ultra, 180000.0 руб. Остаток: 5 шт.")
+
+
+def test_grass_str(grass: LawnGrass) -> None:
+    assert str(grass) == ("Газонная трава, 500.0 руб. Остаток: 20 шт.")
+
+
+def test_smartphone_price_setter(smartphone: Smartphone) -> None:
+    smartphone.price = 200000.0
+
+    assert smartphone.price == 200000.0
+
+
+def test_new_product() -> None:
+    product = Product.new_product(
+        {
+            "name": "Телефон",
+            "description": "Описание",
+            "price": 10000.0,
+            "quantity": 5,
+        }
+    )
+
+    assert product.name == "Телефон"
+    assert product.description == "Описание"
+    assert product.price == 10000.0
+    assert product.quantity == 5
 
 
 @pytest.fixture
