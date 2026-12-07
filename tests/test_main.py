@@ -366,8 +366,10 @@ def test_product_add(test_product: list[Product]) -> None:
 
 # Тестирование сложения товара с нулевым остатком
 def test_product_add_zero_quantity() -> None:
-    product1 = Product("Телефон", "Смартфон", 10000.0, 0)
+    product1 = Product("Телефон", "Смартфон", 10000.0, 1)
     product2 = Product("Ноутбук", "Игровой", 50000.0, 2)
+
+    product1.quantity = 0
 
     assert product1 + product2 == 100000.0
 
@@ -379,3 +381,97 @@ def test_category_str_after_add(test_category: Category) -> None:
     test_category.add_product(product)
 
     assert str(test_category) == "Смартфоны, количество продуктов: 30 шт."
+
+
+def test_product_zero_quantity() -> None:
+    """Проверка создания товара с нулевым количеством."""
+
+    with pytest.raises(
+        ValueError,
+        match="Товар с нулевым количеством не может быть добавлен",
+    ):
+        Product("Телефон", "Описание", 10000.0, 0)
+
+
+def test_new_product_zero_quantity() -> None:
+    """Проверка создания товара из словаря."""
+
+    with pytest.raises(
+        ValueError,
+        match="Товар с нулевым количеством не может быть добавлен",
+    ):
+        Product.new_product(
+            {
+                "name": "Телефон",
+                "description": "Описание",
+                "price": 10000.0,
+                "quantity": 0,
+            }
+        )
+
+
+def test_smartphone_zero_quantity() -> None:
+    """Проверка исключения в классе Smartphone."""
+
+    with pytest.raises(ValueError):
+        Smartphone(
+            "Samsung",
+            "Описание",
+            180000.0,
+            0,
+            95.5,
+            "S23 Ultra",
+            256,
+            "Серый",
+        )
+
+
+def test_grass_zero_quantity() -> None:
+    """Проверка исключения в классе LawnGrass."""
+
+    with pytest.raises(ValueError):
+        LawnGrass(
+            "Газонная трава",
+            "Описание",
+            500.0,
+            0,
+            "Россия",
+            "7 дней",
+            "Зеленый",
+        )
+
+
+def test_middle_price(test_category: Category) -> None:
+    """Проверка средней цены товаров."""
+
+    assert test_category.middle_price() == pytest.approx(140333.33333333334)
+
+
+def test_middle_price_empty() -> None:
+    """Проверка средней цены пустой категории."""
+
+    category = Category("Пустая категория", "Описание", [])
+
+    assert category.middle_price() == 0.0
+
+
+def test_middle_price_one_product() -> None:
+    """Проверка категории с одним товаром."""
+
+    product = Product("Телефон", "Описание", 10000.0, 5)
+    category = Category("Телефоны", "Описание", [product])
+
+    assert category.middle_price() == 10000.0
+
+
+def test_middle_price_after_add() -> None:
+    """Проверка изменения средней цены после добавления."""
+
+    product1 = Product("Телефон", "Описание", 10000.0, 5)
+    product2 = Product("Ноутбук", "Описание", 50000.0, 2)
+
+    category = Category("Электроника", "Описание", [product1])
+
+    category.add_product(product2)
+
+    assert category.middle_price() == 30000.0
