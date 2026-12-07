@@ -3,16 +3,17 @@ platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0
 rootdir: C:\Users\braks\PycharmProjects\Python_homework_OOP
 configfile: pyproject.toml
 plugins: platformdirs-4.14.5, cov-7.1.0
-collected 40 items
+collected 48 items
 
-tests\test_main.py ........................................              [100%]
+tests\test_main.py ................................................      [100%]
 
 =============================== tests coverage ================================
 ______________ coverage: platform win32, python 3.13.16-final-0 _______________
 
 Name      Stmts   Miss Branch BrPart  Cover   Missing
 -----------------------------------------------------
-main.py     105      5     10      0    96%   13, 17, 22, 27, 32
+main.py     112      5     12      0    96%   13, 17, 22, 27, 32
 -----------------------------------------------------
-TOTAL       105      5     10      0    96%
-============================= 40 passed in 0.18s ==============================
+TOTAL       112      5     12      0    96%
+Required test coverage of 76% reached. Total coverage: 95.97%
+============================= 48 passed in 0.18s ==============================
