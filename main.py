@@ -1,4 +1,46 @@
-class Product:
+from abc import ABC, abstractmethod
+
+
+class BaseProduct(ABC):
+    """Абстрактный базовый класс для продуктов."""
+
+    name: str
+    description: str
+    quantity: int
+
+    @abstractmethod
+    def __str__(self) -> str:
+        pass
+
+    @abstractmethod
+    def __add__(self, other: "BaseProduct") -> float:
+        pass
+
+    @classmethod
+    @abstractmethod
+    def new_product(cls, emp_dict_products: dict) -> "BaseProduct":
+        pass
+
+    @property
+    @abstractmethod
+    def price(self) -> float:
+        pass
+
+    @price.setter
+    @abstractmethod
+    def price(self, price: float) -> None:
+        pass
+
+
+class LoggingMixin:
+    """Миксин для вывода информации о созданном объекте."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        print(repr(self))
+
+
+class Product(LoggingMixin, BaseProduct):
     """Класс для Продуктов"""
 
     name: str
@@ -19,15 +61,22 @@ class Product:
         self.description = description
         self.__price = price
         self.quantity = quantity
+        super().__init__()
 
     def __str__(self) -> str:
         return f"{self.name}, {self.__price} руб. Остаток: {self.quantity} шт."
 
-    def __add__(self, other: "Product") -> float:
+    def __add__(self, other: BaseProduct) -> float:
         if type(self) is not type(other):
             raise TypeError("Можно складывать только товары одного класса")
 
         return self.price * self.quantity + other.price * other.quantity
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}{self._repr_args()!r}"
+
+    def _repr_args(self) -> tuple[object, ...]:
+        return self.name, self.description, self.price, self.quantity
 
     @classmethod
     def new_product(cls, emp_dict_products: dict) -> "Product":
@@ -65,11 +114,21 @@ class Smartphone(Product):
         memory: int,
         color: str,
     ) -> None:
-        super().__init__(name, description, price, quantity)
         self.efficiency = efficiency
         self.model = model
         self.memory = memory
         self.color = color
+
+        super().__init__(name, description, price, quantity)
+
+    def _repr_args(self) -> tuple[object, ...]:
+        return (
+            *super()._repr_args(),
+            self.efficiency,
+            self.model,
+            self.memory,
+            self.color,
+        )
 
 
 class LawnGrass(Product):
@@ -85,10 +144,19 @@ class LawnGrass(Product):
         germination_period: str,
         color: str,
     ) -> None:
-        super().__init__(name, description, price, quantity)
         self.country = country
         self.germination_period = germination_period
         self.color = color
+
+        super().__init__(name, description, price, quantity)
+
+    def _repr_args(self) -> tuple[object, ...]:
+        return (
+            *super()._repr_args(),
+            self.country,
+            self.germination_period,
+            self.color,
+        )
 
 
 class Category:

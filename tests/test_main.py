@@ -1,6 +1,74 @@
 import pytest
 
-from main import Category, LawnGrass, Product, Smartphone
+from main import BaseProduct, Category, LawnGrass, LoggingMixin, Product, Smartphone
+
+
+def test_base_product_abstract() -> None:
+    """Проверка невозможности создания абстрактного класса."""
+
+    with pytest.raises(TypeError):
+        BaseProduct()  # type: ignore[abstract]
+
+
+def test_base_product_inheritance() -> None:
+    """Проверка цепочки наследования"""
+    assert issubclass(Product, BaseProduct)
+    assert issubclass(Smartphone, BaseProduct)
+    assert issubclass(LawnGrass, BaseProduct)
+
+    assert issubclass(Product, LoggingMixin)
+    assert issubclass(Smartphone, LoggingMixin)
+    assert issubclass(LawnGrass, LoggingMixin)
+
+    assert Smartphone.__bases__ == (Product,)
+    assert LawnGrass.__bases__ == (Product,)
+
+
+def test_product_repr(capsys: pytest.CaptureFixture[str]) -> None:
+    """Проверка repr и миксин Product"""
+    product = Product("Телефон", "Описание", 1200.0, 10)
+
+    expected = "Product('Телефон', 'Описание', 1200.0, 10)"
+
+    assert repr(product) == expected
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_smartphone_repr(capsys: pytest.CaptureFixture[str]) -> None:
+    """Проверка repr и миксин Smartphone"""
+    smartphone = Smartphone(
+        "Samsung",
+        "Описание",
+        180000.0,
+        5,
+        95.5,
+        "S23 Ultra",
+        256,
+        "Серый",
+    )
+
+    expected = "Smartphone('Samsung', 'Описание', 180000.0, " "5, 95.5, 'S23 Ultra', 256, 'Серый')"
+
+    assert repr(smartphone) == expected
+    assert capsys.readouterr().out == expected + "\n"
+
+
+def test_grass_repr(capsys: pytest.CaptureFixture[str]) -> None:
+    """Проверка repr и миксин LawnGrass"""
+    grass = LawnGrass(
+        "Газонная трава",
+        "Описание",
+        500.0,
+        20,
+        "Россия",
+        "7 дней",
+        "Зеленый",
+    )
+
+    expected = "LawnGrass('Газонная трава', 'Описание', 500.0, " "20, 'Россия', '7 дней', 'Зеленый')"
+
+    assert repr(grass) == expected
+    assert capsys.readouterr().out == expected + "\n"
 
 
 @pytest.fixture
@@ -242,6 +310,8 @@ def test_price_setter_negative() -> None:
 
 def test_price_setter_message(capsys: pytest.CaptureFixture[str]) -> None:
     product = Product("Телефон", "Смартфон", 5000.0, 5)
+
+    capsys.readouterr()
 
     product.price = -1000.0
 
